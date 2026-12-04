@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101c2d">
+  <title>Leitstelle 112</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">112</div><div><strong>LEITSTELLE</strong><small>DISPATCH CENTER</small></div></div>
+  <div class="top-stats"><span>🪙 <b id="elos">10.000</b> ELOS</span><span>🔔 <b id="sirenen">0</b></span><span>⭐ <b id="xp">0</b> EP</span></div>
+  <div class="top-actions"><span id="clock">--:--</span><button id="soundToggle" class="icon-btn" title="Ton ein/aus">🔊</button><button id="menuToggle" class="icon-btn mobile-only">☰</button></div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-section"><div class="side-label">LEITSTELLE</div>
+      <button class="nav-btn active" data-view="dispatch"><span>▦</span> Einsatzübersicht <b id="openCount" class="nav-count">0</b></button>
+      <button class="nav-btn" data-view="map"><span>⌖</span> Karte</button>
+    </div>
+    <div class="side-section"><div class="side-label">VERWALTUNG</div>
+      <button class="nav-btn" data-view="stations"><span>▥</span> Wachen</button>
+      <button class="nav-btn" data-view="vehicles"><span>🚒</span> Fuhrpark</button>
+      <button class="nav-btn" data-view="personnel"><span>♙</span> Personal</button>
+      <button class="nav-btn" data-view="tasks"><span>☷</span> Aufgaben & Fortschritt</button>
+    </div>
+    <div class="sidebar-bottom"><span class="status-dot"></span> System bereit <small>Alpha · lokaler Spielstand</small></div>
+  </aside>
+
+  <main class="main-content">
+    <section class="view active" id="view-dispatch">
+      <div class="page-heading"><div><p class="eyebrow">OPERATIVE STEUERUNG</p><h1>Einsatzübersicht</h1><p class="muted">Alle laufenden Vorgänge und Einheiten im Blick.</p></div><button class="primary" id="newIncidentBtn">＋ Einsatz erzeugen</button></div>
+      <div class="dispatch-layout">
+        <section class="map-card">
+          <div class="card-heading"><div><h2>Einsatzkarte</h2><p class="muted">Wachen, Fahrzeuge und Einsatzorte</p></div><div class="map-legend"><span><i class="dot fire"></i>FW</span><span><i class="dot ems"></i>RD</span><span><i class="dot police"></i>POL</span><span><i class="dot incident"></i>Einsatz</span></div></div>
+          <div id="map"></div>
+          <div class="map-footer"><span id="mapHint">Karte bereit · Zoomen und verschieben möglich</span><button class="subtle" id="buildStationBtn">＋ Wache auf Karte bauen</button></div>
+        </section>
+        <aside class="right-column">
+          <section class="panel-card">
+            <div class="card-heading"><div><h2>Offene Einsätze</h2><p class="muted">Priorität und Bearbeitungsstand</p></div><span class="count-pill" id="incidentTotal">0</span></div>
+            <div id="incidentList" class="incident-list"><div class="empty">Noch keine Einsätze vorhanden.</div></div>
+          </section>
+          <section class="panel-card">
+            <div class="card-heading"><div><h2>Funk & Status</h2><p class="muted">Aktuelle Fahrzeugmeldungen</p></div></div>
+            <div id="radioFeed" class="radio-feed"><div class="empty">Noch keine Funkmeldungen.</div></div>
+          </section>
+        </aside>
+      </div>
+      <section class="panel-card detail-card" id="detailPanel"><div class="empty">Wähle einen Einsatz auf der Karte oder in der Einsatzliste aus, um die Details zu öffnen.</div></section>
+    </section>
+
+    <section class="view" id="view-map">
+      <div class="page-heading"><div><p class="eyebrow">REGION & INFRASTRUKTUR</p><h1>Karte</h1><p class="muted">Wachenstandorte setzen und deine Region erkunden.</p></div><button class="primary" id="mapBuildBtn">＋ Wache platzieren</button></div>
+      <div class="map-card full-map"><div id="mapLarge"></div><div class="map-footer"><span>OpenStreetMap-Karte · Kartenmaterial benötigt Internetzugang</span><span id="coordReadout">Standort: –</span></div></div>
+    </section>
+
+    <section class="view" id="view-stations">
+      <div class="page-heading"><div><p class="eyebrow">STANDORTE</p><h1>Wachen</h1><p class="muted">Baue Standorte für Feuerwehr, Rettungsdienst und Polizei.</p></div><button class="primary" id="stationCreateBtn">＋ Neue Wache</button></div>
+      <div id="stationGrid" class="data-grid"></div>
+    </section>
+
+    <section class="view" id="view-vehicles">
+      <div class="page-heading"><div><p class="eyebrow">EINSATZMITTEL</p><h1>Fuhrpark</h1><p class="muted">Fahrzeuge, Besatzung und Funkstatus.</p></div><button class="primary" id="vehicleBuyBtn">＋ Fahrzeug kaufen</button></div>
+      <div id="vehicleTable" class="table-card"></div>
+    </section>
+
+    <section class="view" id="view-personnel">
+      <div class="page-heading"><div><p class="eyebrow">PERSONALVERWALTUNG</p><h1>Personal</h1><p class="muted">Personal einstellen und einer Wache zuweisen.</p></div><button class="primary" id="hireBtn">＋ Personal einstellen</button></div>
+      <div id="personnelTable" class="table-card"></div>
+    </section>
+
+    <section class="view" id="view-tasks">
+      <div class="page-heading"><div><p class="eyebrow">SPIELFORTSCHRITT</p><h1>Aufgaben & Fortschritt</h1><p class="muted">Dein Aufbau, deine Erfahrung und deine nächsten Ziele.</p></div></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="panel-card"><h2>Grundlegende Ziele</h2><div id="taskList" class="task-list"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2 id="modalTitle">Aktion</h2><button class="icon-btn" id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
+<div class="toast-region" id="toastRegion"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
